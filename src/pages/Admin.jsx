@@ -1,0 +1,9 @@
+import {LineChart,Line,BarChart,Bar,PieChart,Pie,Cell,XAxis,YAxis,Tooltip,ResponsiveContainer} from 'recharts';import {useApp} from '../context/AppContext';
+const daily=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>({d,demand:290+(i*6)%40+i*3,redeemed:270+(i*5)%35+i*3}));
+export default function AdminDash(){const {s,patch,toast,stats:k,votingOpen}=useApp();
+ const toggle=()=>{if(window.confirm(s.open?'Close voting? Non-voters will count as NO.':'Reopen voting?')){patch({open:!s.open,deadline:!s.open?Date.now()+2*3600e3:s.deadline});toast(s.open?'Voting closed':'Voting opened')}};
+ return <div><div className="card p-3 mb-3 d-flex flex-row justify-content-between align-items-center"><div><b>Lunch session</b> · {votingOpen?'Voting Open':'Voting Closed'}<div className="small text-muted">YES {k.yes} · NO {k.no} · No response {k.noResp} {!votingOpen&&`(counted as NO). Final expected: ${k.expected}`}</div></div>
+  <button className={`btn ${s.open?'btn-danger':'btn-p'}`} onClick={toggle}>{s.open?'Close voting':'Open voting'}</button></div>
+  <div className="row g-3"><div className="col-md-6"><div className="card p-3"><h6>Daily meal demand</h6><ResponsiveContainer height={220}><BarChart data={daily}><XAxis dataKey="d"/><YAxis/><Tooltip/><Bar dataKey="demand" fill="#16A34A"/></BarChart></ResponsiveContainer></div></div>
+  <div className="col-md-6"><div className="card p-3"><h6>Redemption trend</h6><ResponsiveContainer height={220}><LineChart data={daily}><XAxis dataKey="d"/><YAxis/><Tooltip/><Line dataKey="redeemed" stroke="#14532D"/></LineChart></ResponsiveContainer></div></div>
+  <div className="col-md-6"><div className="card p-3"><h6>YES vs NO (today)</h6><ResponsiveContainer height={220}><PieChart><Pie data={[{n:'YES',v:k.yes},{n:'NO',v:k.no+(votingOpen?0:k.noResp)}]} dataKey="v" nameKey="n" innerRadius={50}><Cell fill="#16A34A"/><Cell fill="#DC2626"/></Pie><Tooltip/></PieChart></ResponsiveContainer></div></div></div></div>}
